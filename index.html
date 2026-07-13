@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SUKUTY LITE - RPG Mini</title>
+    <style>
+        body {
+            background-color: #0d0e15;
+            color: #e1e7ed;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        #game-box {
+            width: 100%;
+            max-width: 500px;
+            background: #161925;
+            border: 2px solid #394480;
+            box-shadow: 0 0 20px rgba(0, 210, 255, 0.2);
+            border-radius: 8px;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 2px dashed #394480;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+
+        .title {
+            color: #00d2ff;
+            font-size: 2rem;
+            margin: 0;
+            text-shadow: 0 0 8px rgba(0,210,255,0.6);
+        }
+
+        .hud-bar {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: #8c9fc2;
+            margin-bottom: 15px;
+        }
+
+        #log-area {
+            height: 180px;
+            background: #090a0f;
+            border: 1px solid #252b42;
+            padding: 10px;
+            overflow-y: auto;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            line-height: 1.4;
+            margin-bottom: 15px;
+        }
+
+        .hp-container {
+            margin-bottom: 15px;
+            background: #1c2035;
+            padding: 10px;
+            border-radius: 4px;
+        }
+
+        .hp-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.85rem;
+        }
+
+        .bar {
+            height: 8px;
+            background: #252b42;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .fill {
+            height: 100%;
+            width: 100%;
+            transition: width 0.2s;
+        }
+        .player-fill { background: #00ffcc; }
+        .enemy-fill { background: #ff4a5a; }
+
+        .btn-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        button {
+            background: #232b48;
+            border: 1px solid #3e4c7d;
+            color: #fff;
+            padding: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            font-family: inherit;
+            border-radius: 4px;
+            transition: 0.2s;
+        }
+
+        button:hover:not(:disabled) {
+            background: #34406c;
+            border-color: #00d2ff;
+            box-shadow: 0 0 8px rgba(0,210,255,0.4);
+        }
+
+        button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        /* Animasi Getar Layar */
+        .shake {
+            animation: shakeAnim 0.2s ease-in-out 2;
+        }
+        @keyframes shakeAnim {
+            0% { transform: translate(0, 0); }
+            25% { transform: translate(-4px, 2px); }
+            75% { transform: translate(4px, -2px); }
+            100% { transform: translate(0, 0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-box">
+        <div class="header">
+            <h1 class="title">SUKUTY</h1>
+            <span style="color: #a855f7; font-size: 0.8rem;">[ 7 Crystals Quest ]</span>
+        </div>
+
+        <div class="hud-bar">
+            <div>📍 <span id="view-region">Memulai...</span></div>
+            <div>💎 <span id="view-crystals">0</span>/7</div>
+        </div>
+
+        <!-- LAYAR TEKS / LOG STORY -->
+        <div id="log-area"></div>
+
+        <!-- STATUS DARAH (HP) -->
+        <div class="hp-container">
+            <div class="hp-row">
+                <span style="color: #00ffcc;">⚔️ Player (Kai)</span>
+                <span id="txt-player-hp">100/100</span>
+            </div>
+            <div class="bar"><div id="bar-player" class="fill player-fill"></div></div>
+
+            <div id="enemy-ui" style="margin-top: 10px; display: none;">
+                <div class="hp-row">
+                    <span id="txt-enemy-name" style="color: #ff4a5a;">😈 Musuh</span>
+                    <span id="txt-enemy-hp">50/50</span>
+                </div>
+                <div class="bar"><div id="bar-enemy" class="fill enemy-fill"></div></div>
+            </div>
+        </div>
+
+        <!-- TOMBOL AKSI -->
+        <div id="action-box" class="btn-grid">
+            <!-- Diisi otomatis oleh JavaScript -->
+        </div>
+    </div>
+
+    <script>
+        // DATA DASAR GAME
+        const game = {
+            playerHp: 100,
+            playerMaxHp: 100,
+            crystals: 0,
+            stageIndex: 0,
+            enemyHp: 0,
+            enemyMaxHp: 0,
+            enemyName: "",
+            enemyAtk: 0,
+            isBattle: false,
+            
+            // 7 Wilayah & Boss Final Noctaris
+            stages: [
+                { region: "Forest of Light", enemy: "Shadow Slime", hp: 40, atk: 8 },
+                { region: "Crystal Cave", enemy: "Crystal Golem", hp: 60, atk: 12 },
+                { region: "Desert of Silence", enemy: "Sand Scorpion", hp: 80, atk: 16 },
+                { region: "Frozen Mountain", enemy: "Frost Dragon", hp: 100, atk: 20 },
+                { region: "Ocean Kingdom", enemy: "Sea Leviathan", hp: 130, atk: 25 },
+                { region: "Sky Temple", enemy: "Sky Phoenix", hp: 160, atk: 30 },
+                { region: "Dark Castle", enemy: "NOCTARIS [BOSS]", hp: 250, atk: 40 }
+            ]
+        };
+
+        const logArea = document.getElementById("log-area");
+
+        // Fungsi Menulis Log Cerita
+        function writeLog(text, color = "#e1e7ed") {
+            logArea.innerHTML += `<div style="color: ${color}; margin-bottom: 6px;">> ${text}</div>`;
+            logArea.scrollTop = logArea.scrollHeight;
+        }
+
+        // Efek Getar Layar Game saat menyerang/diserang
+        function triggerShake() {
+            const box = document.getElementById("game-box");
+            box.classList.add("shake");
+            setTimeout(() => box.classList.remove("shake"), 200);
+        }
+
+        // Update Seluruh Tampilan
+        function updateUI() {
+            document.getElementById("view-crystals").innerText = game.crystals;
+            document.getElementById("txt-player-hp").innerText = `${game.playerHp}/${game.playerMaxHp}`;
+            document.getElementById("bar-player").style.width = `${(game.playerHp / game.playerMaxHp) * 100}%`;
+
+            if (game.isBattle) {
+                document.getElementById("view-region").innerText = game.stages[game.stageIndex].region;
+                document.getElementById("enemy-ui").style.display = "block";
+                document.getElementById("txt-enemy-name").innerText = `😈 ${game.enemyName}`;
+                document.getElementById("txt-enemy-hp").innerText = `${game.enemyHp}/${game.enemyMaxHp}`;
+                document.getElementById("bar-enemy").style.width = `${(game.enemyHp / game.enemyMaxHp) * 100}%`;
+                
+                // Set Tombol Mode Bertarung
+                document.getElementById("action-box").innerHTML = `
+                    <button onclick="playerAttack(15)">⚔️ Serang</button>
+                    <button onclick="playerAttack(25)" style="color: #a855f7;">✨ Sihir Lyra</button>
+                    <button onclick="healPlayer()" style="color: #00ffcc; grid-column: span 2;">🧪 Pakai Potion (+40 HP)</button>
+                `;
+            } else {
+                document.getElementById("enemy-ui").style.display = "none";
+                
+                if (game.crystals >= 7) {
+                    document.getElementById("view-region").innerText = "DUNIA DAMAI";
+                    document.getElementById("action-box").innerHTML = `<button onclick="location.reload()" style="grid-column: span 2; background: #15803d;">🎉 TAMAT! Main Lagi</button>`;
+                } else if (game.playerHp <= 0) {
+                    document.getElementById("view-region").innerText = "GAME OVER";
+                    document.getElementById("action-box").innerHTML = `<button onclick="location.reload()" style="grid-column: span 2; background: #991b1b;">💀 Gagal, Ulangi?</button>`;
+                } else {
+                    document.getElementById("view-region").innerText = "Istirahat";
+                    document.getElementById("action-box").innerHTML = `<button onclick="startNextStage()" style="grid-column: span 2; background: #3b82f6;">🚀 Lanjut ke Wilayah Berikutnya</button>`;
+                }
+            }
+        }
+
+        // Mulai Wilayah Baru
+        function startNextStage() {
+            const current = game.stages[game.stageIndex];
+            game.enemyName = current.enemy;
+            game.enemyMaxHp = current.hp;
+            game.enemyHp = current.hp;
+            game.enemyAtk = current.atk;
+            game.isBattle = true;
+
+            writeLog(`Memasuki wilayah: ${current.region}...`, "#a855f7");
+            writeLog(`Awas! [${game.enemyName}] menghadang jalanmu!`, "#ff4a5a");
+            updateUI();
+        }
+
+        // Aksi Serang Musuh
+        function playerAttack(baseDmg) {
+            triggerShake();
+            // Damage acak agar terasa realistis
+            let dmgToEnemy = baseDmg + Math.floor(Math.random() * 6);
+            game.enemyHp -= dmgToEnemy;
+            writeLog(`Kai & Tim menyerang ${game.enemyName} sebesar ${dmgToEnemy} DMG!`, "#00ffcc");
+
+            if (game.enemyHp <= 0) {
+                game.enemyHp = 0;
+                game.isBattle = false;
+                game.crystals++;
+                game.stageIndex++;
+                
+                writeLog(`🎉 Hore! ${game.enemyName} berhasil dikalahkan!`, "#eab308");
+                writeLog(`✨ Kamu mengamankan 1 Kristal Sukuty!`, "#00d2ff");
+                
+                // Bonus naik darah jika menang
+                game.playerMaxHp += 20;
+                game.playerHp = game.playerMaxHp;
+                
+                if (game.crystals >= 7) {
+                    writeLog("👑 Kemenangan Mutlak! Noctaris hancur dan Elyndra kembali bersinar terang!", "#00ffcc");
+                }
+            } else {
+                // Balasan dari Musuh
+                let dmgToPlayer = game.enemyAtk + Math.floor(Math.random() * 4) - 2;
+                game.playerHp -= dmgToPlayer;
+                writeLog(`${game.enemyName} mencakar balik! Kai menerima ${dmgToPlayer} DMG.`, "#ff4a5a");
+
+                if (game.playerHp <= 0) {
+                    game.playerHp = 0;
+                    game.isBattle = false;
+                    writeLog("💀 Pahlawan gugur... Kegelapan menguasai dunia.", "#991b1b");
+                }
+            }
+            updateUI();
+        }
+
+        // Aksi Menyembuhkan Diri
+        function healPlayer() {
+            if (game.playerHp >= game.playerMaxHp) {
+                writeLog("Darahmu sudah penuh!");
+                return;
+            }
+            game.playerHp = Math.min(game.playerMaxHp, game.playerHp + 40);
+            writeLog("🧪 Menggunakan Potion! Memulihkan 40 HP.", "#00ffcc");
+            
+            // Tetap diserang musuh saat meminum ramuan
+            let dmgToPlayer = game.enemyAtk;
+            game.playerHp -= dmgToPlayer;
+            writeLog(`${game.enemyName} mencuri kesempatan menyerangmu sebesar ${dmgToPlayer} DMG!`, "#ff4a5a");
+            
+            if (game.playerHp <= 0) {
+                game.playerHp = 0;
+                game.isBattle = false;
+                writeLog("💀 Mati saat meminum obat... Sungguh tragis.", "#991b1b");
+            }
+            updateUI();
+        }
+
+        // Teks Pembuka Otomatis saat Game pertama kali dibuka
+        writeLog("Selamat datang di Dunia Elyndra yang Retak.", "#00d2ff");
+        writeLog("Kalahkan 7 monster kegelapan untuk merebut kembali Kristal Sukuty[span_3](start_span)[span_3](end_span)!", "#e1e7ed");
+        updateUI();
+    </script>
+</body>
+</html>
