@@ -3,327 +3,530 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SUKUTY LITE - RPG Mini</title>
+    <title>NEO-SUKUTY: Chrono Core</title>
     <style>
-        body {
-            background-color: #0d0e15;
-            color: #e1e7ed;
+        :root {
+            --bg-color: #060913;
+            --panel-bg: #0d1527;
+            --accent-color: #39ff14; /* Hijau Cyber Neon */
+            --text-color: #d1f7ff;
+            --text-muted: #52789e;
+            --hp-color: #ff0055; /* Merah Laser */
+            --warning-color: #ff9900;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
             font-family: 'Courier New', Courier, monospace;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            margin: 0;
-        }
-
-        #game-box {
-            width: 100%;
-            max-width: 500px;
-            background: #161925;
-            border: 2px solid #394480;
-            box-shadow: 0 0 20px rgba(0, 210, 255, 0.2);
-            border-radius: 8px;
             padding: 20px;
-            box-sizing: border-box;
+            background-image: radial-gradient(rgba(57, 255, 20, 0.1) 1px, transparent 0);
+            background-size: 24px 24px;
         }
 
-        .header {
-            text-align: center;
-            border-bottom: 2px dashed #394480;
-            padding-bottom: 10px;
-            margin-bottom: 15px;
-        }
-
-        .title {
-            color: #00d2ff;
-            font-size: 2rem;
-            margin: 0;
-            text-shadow: 0 0 8px rgba(0,210,255,0.6);
-        }
-
-        .hud-bar {
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.9rem;
-            color: #8c9fc2;
-            margin-bottom: 15px;
-        }
-
-        #log-area {
-            height: 180px;
-            background: #090a0f;
-            border: 1px solid #252b42;
-            padding: 10px;
-            overflow-y: auto;
-            border-radius: 4px;
-            font-size: 0.85rem;
-            line-height: 1.4;
-            margin-bottom: 15px;
-        }
-
-        .hp-container {
-            margin-bottom: 15px;
-            background: #1c2035;
-            padding: 10px;
-            border-radius: 4px;
-        }
-
-        .hp-row {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 5px;
-            font-size: 0.85rem;
-        }
-
-        .bar {
-            height: 8px;
-            background: #252b42;
-            border-radius: 4px;
-            overflow: hidden;
-        }
-
-        .fill {
-            height: 100%;
+        #game-container {
             width: 100%;
-            transition: width 0.2s;
+            max-width: 900px;
+            background-color: var(--panel-bg);
+            border: 2px solid #1c325c;
+            border-radius: 4px;
+            box-shadow: 0 0 30px rgba(57, 255, 20, 0.15);
+            display: flex;
+            flex-direction: column;
+            height: 650px;
         }
-        .player-fill { background: #00ffcc; }
-        .enemy-fill { background: #ff4a5a; }
 
-        .btn-grid {
+        .screen {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            padding: 25px;
+            position: relative;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        #start-screen {
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        h1.title {
+            font-size: 3rem;
+            color: var(--accent-color);
+            margin-bottom: 5px;
+            text-shadow: 0 0 15px var(--accent-color);
+            font-weight: bold;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            margin-bottom: 40px;
+            font-size: 1rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--accent-color);
+            font-size: 0.9rem;
+        }
+
+        .input-group input {
+            width: 280px;
+            padding: 10px;
+            background-color: #060913;
+            border: 1px solid var(--accent-color);
+            color: var(--accent-color);
+            font-size: 1.1rem;
+            text-align: center;
+            outline: none;
+            box-shadow: 0 0 10px rgba(57, 255, 20, 0.2);
+            margin-bottom: 25px;
+        }
+
+        button.btn {
+            background: transparent;
+            color: var(--accent-color);
+            border: 1px solid var(--accent-color);
+            padding: 12px 35px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(57, 255, 20, 0.2);
+            transition: 0.2s;
+        }
+
+        button.btn:hover {
+            background: var(--accent-color);
+            color: #000;
+            box-shadow: 0 0 25px var(--accent-color);
+        }
+
+        #hud {
+            display: flex;
+            justify-content: space-between;
+            background-color: #060913;
+            padding: 12px 20px;
+            border-bottom: 1px solid #1c325c;
+            font-size: 0.9rem;
+        }
+
+        .hud-value { font-weight: bold; }
+        .hud-value.highlight { color: var(--accent-color); }
+        .hud-value.alert { color: var(--hp-color); }
+
+        .game-main {
+            display: flex;
+            flex: 1;
+            height: calc(100% - 43px);
+        }
+
+        .game-left {
+            flex: 1.3;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid #1c325c;
+            padding: 15px;
+        }
+
+        .game-right {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 15px;
+            background-color: #0a101d;
+        }
+
+        #console-log {
+            flex: 1;
+            background-color: #03050a;
+            padding: 12px;
+            font-size: 0.85rem;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            border: 1px solid #14223d;
+            line-height: 1.4;
+        }
+
+        .log-entry { margin-bottom: 6px; }
+        .log-story { color: #5cc2ff; }
+        .log-combat-player { color: var(--accent-color); }
+        .log-combat-enemy { color: var(--hp-color); }
+        .log-success { color: #00ffaa; font-weight: bold; }
+        .log-error { color: var(--hp-color); font-weight: bold; }
+
+        .section-title {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            letter-spacing: 1px;
+        }
+
+        .action-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 10px;
         }
 
-        button {
-            background: #232b48;
-            border: 1px solid #3e4c7d;
-            color: #fff;
+        .action-btn {
+            background-color: #101a2e;
+            border: 1px solid #1c325c;
+            color: #d1f7ff;
             padding: 12px;
             cursor: pointer;
-            font-weight: bold;
             font-family: inherit;
-            border-radius: 4px;
+            font-size: 0.85rem;
             transition: 0.2s;
         }
 
-        button:hover:not(:disabled) {
-            background: #34406c;
-            border-color: #00d2ff;
-            box-shadow: 0 0 8px rgba(0,210,255,0.4);
+        .action-btn:hover:not(:disabled) {
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+            background-color: #13243f;
         }
 
-        button:disabled {
-            opacity: 0.3;
-            cursor: not-allowed;
+        .action-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+        .battle-view {
+            background-color: #060913;
+            border: 1px solid #1c325c;
+            padding: 12px;
+            margin-bottom: 15px;
         }
 
-        /* Animasi Getar Layar */
-        .shake {
-            animation: shakeAnim 0.2s ease-in-out 2;
+        .actor-info { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 4px; }
+        .bar-outer { width: 100%; height: 6px; background-color: #14223d; overflow: hidden; }
+        .bar-inner { height: 100%; width: 100%; transition: width 0.2s; }
+        .bar-hp { background-color: var(--hp-color); box-shadow: 0 0 8px var(--hp-color); }
+
+        .stat-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #14223d; font-size: 0.85rem; }
+
+        .cores-box { display: flex; gap: 8px; margin-top: 10px; justify-content: center; }
+        .core-indicator { width: 35px; height: 12px; background-color: #14223d; border: 1px solid #1c325c; }
+        .core-indicator.destroyed { background-color: var(--hp-color); border-color: #ff6699; box-shadow: 0 0 8px var(--hp-color); }
+
+        #hacking-overlay {
+            display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(6, 9, 19, 0.95); z-index: 10; justify-content: center; align-items: center; padding: 30px;
         }
+
+        #hacking-box { border: 1px solid var(--accent-color); background-color: var(--panel-bg); padding: 20px; max-width: 450px; width: 100%; text-align: center; box-shadow: 0 0 20px rgba(57, 255, 20, 0.2); }
+
+        .shake { animation: shakeAnim 0.15s ease-in-out 2; }
         @keyframes shakeAnim {
             0% { transform: translate(0, 0); }
-            25% { transform: translate(-4px, 2px); }
-            75% { transform: translate(4px, -2px); }
+            25% { transform: translate(-5px, 2px); }
+            75% { transform: translate(5px, -2px); }
             100% { transform: translate(0, 0); }
         }
     </style>
 </head>
 <body>
 
-    <div id="game-box">
-        <div class="header">
-            <h1 class="title">SUKUTY</h1>
-            <span style="color: #a855f7; font-size: 0.8rem;">[ 7 Crystals Quest ]</span>
-        </div>
-
-        <div class="hud-bar">
-            <div>📍 <span id="view-region">Memulai...</span></div>
-            <div>💎 <span id="view-crystals">0</span>/7</div>
-        </div>
-
-        <!-- LAYAR TEKS / LOG STORY -->
-        <div id="log-area"></div>
-
-        <!-- STATUS DARAH (HP) -->
-        <div class="hp-container">
-            <div class="hp-row">
-                <span style="color: #00ffcc;">⚔️ Player (Kai)</span>
-                <span id="txt-player-hp">100/100</span>
+    <div id="game-container">
+        <!-- START SCREEN -->
+        <div id="start-screen" class="screen active">
+            <h1 class="title">NEO-SUKUTY</h1>
+            <p class="subtitle">[ SYSTEM REBELLION // CHRONO CORE ]</p>
+            <div class="input-group">
+                <label for="pilot-name">> INPUT PILOT CALLSIGN:</label>
+                <input type="text" id="pilot-name" value="SUKUTY-01" maxlength="12">
             </div>
-            <div class="bar"><div id="bar-player" class="fill player-fill"></div></div>
+            <button class="btn" onclick="startGame()">INITIALIZE LAUNCH</button>
+        </div>
 
-            <div id="enemy-ui" style="margin-top: 10px; display: none;">
-                <div class="hp-row">
-                    <span id="txt-enemy-name" style="color: #ff4a5a;">😈 Musuh</span>
-                    <span id="txt-enemy-hp">50/50</span>
+        <!-- MAIN GAME SCREEN -->
+        <div id="game-screen" class="screen">
+            <div id="hud">
+                <div>SEKTOR: <span id="hud-sector" class="hud-value highlight">-</span></div>
+                <div>SHIELD LEVEL: <span id="hud-level" class="hud-value">1</span></div>
+                <div>NANO-CHIPS: <span id="hud-chips" class="hud-value highlight">0</span></div>
+            </div>
+
+            <div class="game-main">
+                <div class="game-left">
+                    <div id="console-log"></div>
+                    <div class="section-title">// WEAPON SYSTEMS SYSTEM</div>
+                    <div id="battle-actions" class="action-grid"></div>
                 </div>
-                <div class="bar"><div id="bar-enemy" class="fill enemy-fill"></div></div>
-            </div>
-        </div>
 
-        <!-- TOMBOL AKSI -->
-        <div id="action-box" class="btn-grid">
-            <!-- Diisi otomatis oleh JavaScript -->
+                <div class="game-right">
+                    <div class="section-title">// SYSTEM INTEGRITY MAP</div>
+                    <div class="battle-view">
+                        <div class="actor-bar-container">
+                            <div class="actor-info"><span id="status-player-name" style="color: var(--accent-color);">AEGIS-X</span> <span id="status-player-hp-text">100/100 AP</span></div>
+                            <div class="bar-outer"><div id="status-player-hp-bar" class="bar-inner bar-hp"></div></div>
+                        </div>
+                        <div id="enemy-status-box" class="actor-bar-container" style="margin-top: 15px; display: none;">
+                            <div class="actor-info"><span id="status-enemy-name" style="color: var(--hp-color);">TARGET</span> <span id="status-enemy-hp-text">50/50 AP</span></div>
+                            <div class="bar-outer"><div id="status-enemy-hp-bar" class="bar-inner bar-hp"></div></div>
+                        </div>
+                    </div>
+
+                    <div class="section-title">// MECHA SPECIFICATION</div>
+                    <div style="background-color: #060913; border: 1px solid #1c325c; padding: 10px; margin-bottom: 15px;">
+                        <div class="stat-row"><span>HULL ARMOR (HP)</span><span id="stat-hp">100</span></div>
+                        <div class="stat-row"><span>LASER OUTPUT</span><span id="stat-atk">22</span></div>
+                        <div class="stat-row"><span>DEFLECTOR FIELD</span><span id="stat-def">8</span></div>
+                    </div>
+
+                    <div class="section-title">// CHRONO CORES DESTROYED</div>
+                    <div class="cores-box" id="cores-container">
+                        <div class="core-indicator"></div><div class="core-indicator"></div><div class="core-indicator"></div><div class="core-indicator"></div><div class="core-indicator"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HACKING OVERLAY -->
+            <div id="hacking-overlay">
+                <div id="hacking-box">
+                    <p style="color: var(--accent-color); margin-bottom: 5px;">[ CYBER HACKING BYPASS ]</p>
+                    <p id="hack-question" style="margin-bottom: 20px; font-size: 0.9rem; line-height: 1.4;"></p>
+                    <div class="action-grid" id="hack-options-container"></div>
+                </div>
+            </div>
         </div>
     </div>
 
     <script>
-        // DATA DASAR GAME
-        const game = {
-            playerHp: 100,
-            playerMaxHp: 100,
-            crystals: 0,
-            stageIndex: 0,
-            enemyHp: 0,
-            enemyMaxHp: 0,
-            enemyName: "",
-            enemyAtk: 0,
-            isBattle: false,
-            
-            // 7 Wilayah & Boss Final Noctaris
-            stages: [
-                { region: "Forest of Light", enemy: "Shadow Slime", hp: 40, atk: 8 },
-                { region: "Crystal Cave", enemy: "Crystal Golem", hp: 60, atk: 12 },
-                { region: "Desert of Silence", enemy: "Sand Scorpion", hp: 80, atk: 16 },
-                { region: "Frozen Mountain", enemy: "Frost Dragon", hp: 100, atk: 20 },
-                { region: "Ocean Kingdom", enemy: "Sea Leviathan", hp: 130, atk: 25 },
-                { region: "Sky Temple", enemy: "Sky Phoenix", hp: 160, atk: 30 },
-                { region: "Dark Castle", enemy: "NOCTARIS [BOSS]", hp: 250, atk: 40 }
+        let game = {
+            player: { name: "SUKUTY-01", level: 1, hp: 100, maxHp: 100, attack: 22, defense: 8, chips: 0, repairKits: 2, coresDestroyed: 0 },
+            currentSectorIndex: 0,
+            gameState: "exploration", 
+            activeEnemy: null,
+            sectors: [
+                { name: "Sektor-05: Kuiper Outpost", Drone: "Scout Drone-V1", droneHp: 40, droneAtk: 10, CoreGuardian: "Dreadnought Cruiser", bossHp: 100, bossAtk: 18, hack: { q: " firewall NOCTARIS mendeteksi enkripsi ganjil. Pilih protokol dekripsi port siber teraman!", a: ["Bypass Port 8080", "Overclock SSH-22", "Inject Token Null"], correct: 1 } },
+                { name: "Sektor-04: Asteroid Refinery", Drone: "Mining Mech-Scrap", droneHp: 55, droneAtk: 14, CoreGuardian: "Plasma Excavator", bossHp: 130, bossAtk: 24, hack: { q: "Suhu reaktor musuh melonjak cepat. Sistem pendingin manual harus dialihkan ke biner mana?", a: ["Sinyal 0101 (Buka)", "Sinyal 1111 (Kunci)", "Sinyal 0000 (Reset)"], correct: 0 } },
+                { name: "Sektor-03: Nebulae Station", Drone: "Stalker Fighter", droneHp: 75, droneAtk: 18, CoreGuardian: "Quantum Singularity Unit", bossHp: 170, bossAtk: 32, hack: { q: "AI musuh mengunci radar Aegis-X. Distorsi gelombang apa yang harus Lyra tembakkan?", a: ["Pulsa Elektromagnetik (EMP)", "Gamma Ray Burst", "Sinyal Radio Lama"], correct: 0 } },
+                { name: "Sektor-02: Dyson Ring Sector", Drone: "Heavy Sentinel", droneHp: 95, droneAtk: 24, CoreGuardian: "Omega Mech Titan", bossHp: 220, bossAtk: 42, hack: { q: "Pintu hanggar utama terkunci kode matriks. Pola matematika apa yang melengkapi baris [2, 4, 8, ... ]?", a: ["12", "16", "32"], correct: 1 } },
+                { name: "Core-00: NOCTARIS Prime", Drone: "Cyber Worm Guard", droneHp: 130, droneAtk: 30, CoreGuardian: "NOCTARIS AI CORE", bossHp: 400, bossAtk: 55, hack: { q: "Inti waktu mengaktifkan protokol penghapusan lini masa. Apa perintah override terakhir terminal induk Captain Sukuty?", a: ["Execute: DELETE ALL DATA", "System: SHUTDOWN /FORCE", "Override: CHRONO_RESET_00"], correct: 2 } }
             ]
         };
 
-        const logArea = document.getElementById("log-area");
+        const consoleLog = document.getElementById("console-log");
 
-        // Fungsi Menulis Log Cerita
-        function writeLog(text, color = "#e1e7ed") {
-            logArea.innerHTML += `<div style="color: ${color}; margin-bottom: 6px;">> ${text}</div>`;
-            logArea.scrollTop = logArea.scrollHeight;
+        function startGame() {
+            const nameInput = document.getElementById("pilot-name").value.trim();
+            if(nameInput) game.player.name = nameInput;
+            document.getElementById("start-screen").classList.remove("active");
+            document.getElementById("game-screen").classList.add("active");
+            document.getElementById("status-player-name").innerText = `MECHA [${game.player.name}]`;
+
+            logMessage(`SYSTEM: Mengaktifkan reaktor Aegis-X... OK!`, "success");
+            logMessage(`STORI: Captain ${game.player.name}, krisis waktu terdeteksi! NOCTARIS bersiap menghapus lini masa galaksi. Hancurkan seluruh Chrono Core!`, "story");
+            enterSector();
         }
 
-        // Efek Getar Layar Game saat menyerang/diserang
+        function logMessage(text, type = "system") {
+            const entry = document.createElement("div");
+            entry.className = `log-entry log-${type}`;
+            entry.innerText = `>> ${text}`;
+            consoleLog.appendChild(entry);
+            consoleLog.scrollTop = consoleLog.scrollHeight;
+        }
+
         function triggerShake() {
-            const box = document.getElementById("game-box");
-            box.classList.add("shake");
-            setTimeout(() => box.classList.remove("shake"), 200);
+            const container = document.getElementById("game-container");
+            container.classList.add("shake");
+            setTimeout(() => container.classList.remove("shake"), 150);
         }
 
-        // Update Seluruh Tampilan
-        function updateUI() {
-            document.getElementById("view-crystals").innerText = game.crystals;
-            document.getElementById("txt-player-hp").innerText = `${game.playerHp}/${game.playerMaxHp}`;
-            document.getElementById("bar-player").style.width = `${(game.playerHp / game.playerMaxHp) * 100}%`;
+        function updateInterface() {
+            const sector = game.sectors[game.currentSectorIndex];
+            document.getElementById("hud-sector").innerText = sector ? sector.name.split(":")[0] : "CLEARED";
+            document.getElementById("hud-level").innerText = game.player.level;
+            document.getElementById("hud-chips").innerText = game.player.chips;
+            document.getElementById("stat-hp").innerText = game.player.maxHp;
+            document.getElementById("stat-atk").innerText = game.player.attack;
+            document.getElementById("stat-def").innerText = game.player.defense;
 
-            if (game.isBattle) {
-                document.getElementById("view-region").innerText = game.stages[game.stageIndex].region;
-                document.getElementById("enemy-ui").style.display = "block";
-                document.getElementById("txt-enemy-name").innerText = `😈 ${game.enemyName}`;
-                document.getElementById("txt-enemy-hp").innerText = `${game.enemyHp}/${game.enemyMaxHp}`;
-                document.getElementById("bar-enemy").style.width = `${(game.enemyHp / game.enemyMaxHp) * 100}%`;
-                
-                // Set Tombol Mode Bertarung
-                document.getElementById("action-box").innerHTML = `
-                    <button onclick="playerAttack(15)">⚔️ Serang</button>
-                    <button onclick="playerAttack(25)" style="color: #a855f7;">✨ Sihir Lyra</button>
-                    <button onclick="healPlayer()" style="color: #00ffcc; grid-column: span 2;">🧪 Pakai Potion (+40 HP)</button>
+            document.getElementById("status-player-hp-text").innerText = `${game.player.hp}/${game.player.maxHp} AP`;
+            document.getElementById("status-player-hp-bar").style.width = `${Math.max(0, (game.player.hp / game.player.maxHp) * 100)}%`;
+
+            if(game.activeEnemy) {
+                document.getElementById("enemy-status-box").style.display = "block";
+                document.getElementById("status-enemy-name").innerText = game.activeEnemy.name;
+                document.getElementById("status-enemy-hp-text").innerText = `${game.activeEnemy.hp}/${game.activeEnemy.maxHp} AP`;
+                document.getElementById("status-enemy-hp-bar").style.width = `${Math.max(0, (game.activeEnemy.hp / game.activeEnemy.maxHp) * 100)}%`;
+            } else {
+                document.getElementById("enemy-status-box").style.display = "none";
+            }
+
+            document.querySelectorAll(".core-indicator").forEach((ind, i) => {
+                if(i < game.player.coresDestroyed) ind.classList.add("destroyed");
+            });
+
+            renderActions();
+        }
+
+        function renderActions() {
+            const container = document.getElementById("battle-actions");
+            container.innerHTML = "";
+
+            if (game.gameState === "exploration") {
+                container.innerHTML = `<button class="action-btn" style="grid-column: span 2;" onclick="scanSector()">📡 SCAN & JELAJAHI SEKTOR</button>`;
+            } else if (game.gameState === "battle") {
+                container.innerHTML = `
+                    <button class="action-btn" onclick="fireWeapon('laser')">💥 PLASMA LASER</button>
+                    <button class="action-btn" onclick="fireWeapon('missile')">🚀 MISSILE BARRAGE</button>
+                    <button class="action-btn" onclick="fireWeapon('railgun')">⚡ RAILGUN CHARGE</button>
+                    <button class="action-btn" ${game.player.repairKits <= 0 ? "disabled" : ""} onclick="useKit()">🔧 REPAIR KIT (${game.player.repairKits})</button>
                 `;
-            } else {
-                document.getElementById("enemy-ui").style.display = "none";
-                
-                if (game.crystals >= 7) {
-                    document.getElementById("view-region").innerText = "DUNIA DAMAI";
-                    document.getElementById("action-box").innerHTML = `<button onclick="location.reload()" style="grid-column: span 2; background: #15803d;">🎉 TAMAT! Main Lagi</button>`;
-                } else if (game.playerHp <= 0) {
-                    document.getElementById("view-region").innerText = "GAME OVER";
-                    document.getElementById("action-box").innerHTML = `<button onclick="location.reload()" style="grid-column: span 2; background: #991b1b;">💀 Gagal, Ulangi?</button>`;
-                } else {
-                    document.getElementById("view-region").innerText = "Istirahat";
-                    document.getElementById("action-box").innerHTML = `<button onclick="startNextStage()" style="grid-column: span 2; background: #3b82f6;">🚀 Lanjut ke Wilayah Berikutnya</button>`;
-                }
+            } else if (game.gameState === "gameover") {
+                container.innerHTML = `<button class="action-btn" style="grid-column: span 2; border-color: var(--hp-color); color: var(--hp-color);" onclick="location.reload()">⚠️ REBOOT SYSTEM (RETRY)</button>`;
+            } else if (game.gameState === "win") {
+                container.innerHTML = `<button class="action-btn" style="grid-column: span 2; border-color: var(--accent-color); color: var(--accent-color);" onclick="location.reload()">🚀 MISSION COMPLETE (REPLAY)</button>`;
             }
         }
 
-        // Mulai Wilayah Baru
-        function startNextStage() {
-            const current = game.stages[game.stageIndex];
-            game.enemyName = current.enemy;
-            game.enemyMaxHp = current.hp;
-            game.enemyHp = current.hp;
-            game.enemyAtk = current.atk;
-            game.isBattle = true;
-
-            writeLog(`Memasuki wilayah: ${current.region}...`, "#a855f7");
-            writeLog(`Awas! [${game.enemyName}] menghadang jalanmu!`, "#ff4a5a");
-            updateUI();
+        function enterSector() {
+            if (game.currentSectorIndex >= game.sectors.length) return;
+            logMessage(`MEMASUKI KOORDINAT: ${game.sectors[game.currentSectorIndex].name}`, "story");
+            game.gameState = "exploration";
+            updateInterface();
         }
 
-        // Aksi Serang Musuh
-        function playerAttack(baseDmg) {
+        function scanSector() {
+            const sector = game.sectors[game.currentSectorIndex];
+            logMessage(`Mengaktifkan sonar gelombang mikro...`);
+            setTimeout(() => {
+                game.activeEnemy = { name: sector.Drone, hp: sector.droneHp, maxHp: sector.droneHp, attack: sector.droneAtk, type: "drone" };
+                game.gameState = "battle";
+                logMessage(`PERINGATAN! Unit pertahanan robotik [${game.activeEnemy.name}] mengunci posisi kita!`, "combat-enemy");
+                updateInterface();
+            }, 400);
+        }
+
+        function fireWeapon(type) {
             triggerShake();
-            // Damage acak agar terasa realistis
-            let dmgToEnemy = baseDmg + Math.floor(Math.random() * 6);
-            game.enemyHp -= dmgToEnemy;
-            writeLog(`Kai & Tim menyerang ${game.enemyName} sebesar ${dmgToEnemy} DMG!`, "#00ffcc");
+            let dmg = game.player.attack;
+            
+            if(type === 'laser') {
+                dmg += Math.floor(Math.random() * 5);
+                logMessage(`Aegis-X menembakkan Plasma Laser beruntun! Kerusakan: ${dmg} AP.`, "combat-player");
+            } else if(type === 'missile') {
+                dmg = Math.floor(dmg * 1.2) + Math.floor(Math.random() * 4);
+                logMessage(`Lyra meluncurkan Smart Missile Barrage! Ledakan masif: ${dmg} AP.`, "combat-player");
+            } else if(type === 'railgun') {
+                dmg = Math.floor(dmg * 1.5) + Math.floor(Math.random() * 8);
+                logMessage(`Brako melepaskan tembakan kinetik Railgun bermuatan penuh! Kerusakan fatal: ${dmg} AP.`, "combat-player");
+            }
 
-            if (game.enemyHp <= 0) {
-                game.enemyHp = 0;
-                game.isBattle = false;
-                game.crystals++;
-                game.stageIndex++;
-                
-                writeLog(`🎉 Hore! ${game.enemyName} berhasil dikalahkan!`, "#eab308");
-                writeLog(`✨ Kamu mengamankan 1 Kristal Sukuty!`, "#00d2ff");
-                
-                // Bonus naik darah jika menang
-                game.playerMaxHp += 20;
-                game.playerHp = game.playerMaxHp;
-                
-                if (game.crystals >= 7) {
-                    writeLog("👑 Kemenangan Mutlak! Noctaris hancur dan Elyndra kembali bersinar terang!", "#00ffcc");
-                }
+            game.activeEnemy.hp -= dmg;
+
+            if (game.activeEnemy.hp <= 0) {
+                targetDestroyed();
             } else {
-                // Balasan dari Musuh
-                let dmgToPlayer = game.enemyAtk + Math.floor(Math.random() * 4) - 2;
-                game.playerHp -= dmgToPlayer;
-                writeLog(`${game.enemyName} mencakar balik! Kai menerima ${dmgToPlayer} DMG.`, "#ff4a5a");
+                let enemyDmg = Math.max(2, game.activeEnemy.attack - Math.floor(game.player.defense / 2));
+                game.player.hp -= enemyDmg;
+                logMessage(`[ALERT] ${game.activeEnemy.name} membalas dengan meriam otomatis! Shield berkurang ${enemyDmg} AP.`, "combat-enemy");
 
-                if (game.playerHp <= 0) {
-                    game.playerHp = 0;
-                    game.isBattle = false;
-                    writeLog("💀 Pahlawan gugur... Kegelapan menguasai dunia.", "#991b1b");
+                if (game.player.hp <= 0) {
+                    game.player.hp = 0;
+                    game.gameState = "gameover";
+                    logMessage(`CRITICAL ERROR: Mecha Aegis-X meledak. Lini masa terhapus oleh NOCTARIS. MISSION FAILED.`, "error");
                 }
+                updateInterface();
             }
-            updateUI();
         }
 
-        // Aksi Menyembuhkan Diri
-        function healPlayer() {
-            if (game.playerHp >= game.playerMaxHp) {
-                writeLog("Darahmu sudah penuh!");
-                return;
-            }
-            game.playerHp = Math.min(game.playerMaxHp, game.playerHp + 40);
-            writeLog("🧪 Menggunakan Potion! Memulihkan 40 HP.", "#00ffcc");
-            
-            // Tetap diserang musuh saat meminum ramuan
-            let dmgToPlayer = game.enemyAtk;
-            game.playerHp -= dmgToPlayer;
-            writeLog(`${game.enemyName} mencuri kesempatan menyerangmu sebesar ${dmgToPlayer} DMG!`, "#ff4a5a");
-            
-            if (game.playerHp <= 0) {
-                game.playerHp = 0;
-                game.isBattle = false;
-                writeLog("💀 Mati saat meminum obat... Sungguh tragis.", "#991b1b");
-            }
-            updateUI();
+        function useKit() {
+            game.player.hp = Math.min(game.player.maxHp, game.player.hp + 45);
+            game.player.repairKits--;
+            logMessage(`🔧 Mengelas lambung pesawat! Sistem struktur terpulihkan +45 AP.`, "success");
+            updateInterface();
         }
 
-        // Teks Pembuka Otomatis saat Game pertama kali dibuka
-        writeLog("Selamat datang di Dunia Elyndra yang Retak.", "#00d2ff");
-        writeLog("Kalahkan 7 monster kegelapan untuk merebut kembali Kristal Sukuty[span_3](start_span)[span_3](end_span)!", "#e1e7ed");
-        updateUI();
+        function targetDestroyed() {
+            const isBoss = game.activeEnemy.type === "boss";
+            logMessage(`TARGET ACQUIRED: ${game.activeEnemy.name} hancur berkeping-keping!`, "success");
+            game.activeEnemy = null;
+
+            if(!isBoss) {
+                game.player.chips += 35;
+                logMessage(`NANO-CHIP DIKUMPULKAN: +35 unit untuk upgrade komponen siber.`, "success");
+                triggerHacking();
+            } else {
+                game.player.coresDestroyed++;
+                logMessage(`💥 BOOM! CHRONO CORE SEKTOR INI BERHASIL DILEDRAKAN! (${game.player.coresDestroyed}/5)`, "success");
+
+                if(game.player.coresDestroyed >= 5) {
+                    game.gameState = "win";
+                    logMessage(`👑 CORE-00 ZERO: NOCTARIS mati total. Realitas waktu kembali stabil. Selamat Captain, Anda menyelamatkan masa depan!`, "story");
+                    updateInterface();
+                    return;
+                }
+
+                // Sistem Modifikasi Mecha Otomatis pasca hancurnya Core (+Armor & Tembakan)
+                game.player.level++;
+                game.player.maxHp += 20;
+                game.player.hp = game.player.maxHp;
+                game.player.attack += 6;
+                game.player.defense += 4;
+                game.currentSectorIndex++;
+                enterSector();
+            }
+        }
+
+        function triggerHacking() {
+            const h = game.sectors[game.currentSectorIndex].hack;
+            document.getElementById("hack-question").innerText = `NOTIFIKASI: ${h.q}`;
+            const container = document.getElementById("hack-options-container");
+            container.innerHTML = "";
+
+            h.a.forEach((opt, idx) => {
+                const btn = document.createElement("button");
+                btn.className = "action-btn";
+                btn.innerText = opt;
+                btn.onclick = () => submitHack(idx);
+                container.appendChild(btn);
+            });
+            document.getElementById("hacking-overlay").style.display = "flex";
+        }
+
+        function submitHack(choice) {
+            document.getElementById("hacking-overlay").style.display = "none";
+            const h = game.sectors[game.currentSectorIndex].hack;
+
+            if(choice === h.correct) {
+                logMessage(`HACK SUCCESS: Akses pintu bypass reaktor inti terbuka paksa! (+50 Nano-Chips)`, "success");
+                game.player.chips += 50;
+            } else {
+                logMessage(`HACK FAILED: Perangkap siber mengirimkan gelombang kejut listrik ke kokpit! (-20 AP)`, "error");
+                game.player.hp = Math.max(0, game.player.hp - 20);
+            }
+
+            if(game.player.hp <= 0) {
+                game.gameState = "gameover";
+                logMessage(`CRITICAL: Sistem pendukung hidup pilot mati akibat korsleting parah.`, "error");
+                updateInterface();
+            } else {
+                spawnSectorBoss();
+            }
+        }
+
+        function spawnSectorBoss() {
+            const sector = game.sectors[game.currentSectorIndex];
+            game.activeEnemy = { name: sector.CoreGuardian, hp: sector.bossHp, maxHp: sector.bossHp, attack: sector.bossAtk, type: "boss" };
+            game.gameState = "battle";
+            logMessage(`🚨 WING BOSS DETECTED: [GUARDIAN] ${game.activeEnemy.name} keluar dari hyperspace!`, "combat-enemy");
+            updateInterface();
+        }
     </script>
 </body>
 </html>
